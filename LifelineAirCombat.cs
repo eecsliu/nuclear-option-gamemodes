@@ -137,6 +137,7 @@ namespace AirborneLogistics
             private AircraftDefinition? redFighter;
             private GlobalPosition reportedSearchCenter;
             private float searchUntil;
+            private float nextEscortLaunchAt;
 
             internal bool InterceptionLive => extraction.Live && !ended;
 
@@ -278,17 +279,21 @@ namespace AirborneLogistics
                         pursuitPoints[side, slot] = null;
                         fighterReadyAt[side, slot] = now + 90;
                     }
-                    if (now < fighterReadyAt[side, slot]) continue;
+                    if (now < fighterReadyAt[side, slot] || (side == 0 && now < nextEscortLaunchAt)) continue;
 
                     var hq = home[side].CurrentHQ;
                     var id = $"{PatrolPrefix}{side}_{slot}";
                     var loadout = p.GetRandomStandardLoadout(definition, hq)?.loadout;
-                    var start = side == 0
-                        ? new GlobalPosition(23000, 3000 + slot * 260, -6500 + (slot - 5.5f) * 1500)
-                        : new GlobalPosition(redAirStart.x + (slot / 4 - 1) * 700,
-                            3000 + (slot / 4) * 350, redAirStart.z + (slot % 4 - 1.5f) * 900);
-                    var inbound = side == 0 && intel != null ? intel.GlobalPosition() : redSearchOrigin;
-                    var heading = new Vector3(inbound.x - start.x, 0, inbound.z - start.z).normalized;
+                    if (side == 0)
+                    {
+                        fighters[side, slot] = LaunchFromHangar(extractionField, id, definition, loadout, slot);
+                        nextEscortLaunchAt = now + 4;
+                        continue;
+                    }
+
+                    var start = new GlobalPosition(redAirStart.x + (slot / 4 - 1) * 700,
+                        3000 + (slot / 4) * 350, redAirStart.z + (slot % 4 - 1.5f) * 900);
+                    var heading = new Vector3(redSearchOrigin.x - start.x, 0, redSearchOrigin.z - start.z).normalized;
                     fighters[side, slot] = Spawner.i.SpawnAircraft(null, definition.unitPrefab, loadout,
                         1f, default, start, Quaternion.LookRotation(heading), heading * PatrolSpeed(p),
                         null, hq, id, 1f, .7f);

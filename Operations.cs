@@ -43,6 +43,7 @@ namespace AirborneLogistics
             private readonly LogisticsOrbitState?[] orbits = new LogisticsOrbitState?[2];
             private AircraftDefinition def = null!;
             private GlobalPosition redAirStart;
+            private Airbase extractionField = null!;
             private GlobalPosition extractionDestination;
             private GlobalPosition redSearchOrigin;
             private bool started, ended;
@@ -99,19 +100,23 @@ namespace AirborneLogistics
                 return loadout;
             }
 
-            private Aircraft? Launch(Airbase field, string name)
+            private Aircraft? Launch(Airbase field, string name) =>
+                LaunchFromHangar(field, name, def, Empty(), attempt);
+
+            private Aircraft? LaunchFromHangar(Airbase field, string name, AircraftDefinition definition,
+                Loadout? loadout, int hangarOffset)
             {
                 var deferred = AccessTools.Field(typeof(Hangar), "waitForOpenBeforeSpawn");
                 var slots = field.hangars.Where(h => h != null && !h.Disabled && deferred.GetValue(h) is false &&
-                    h.CanSpawnAircraft(def)).ToArray();
+                    h.CanSpawnAircraft(definition)).ToArray();
                 if (slots.Length == 0) return null;
-                var slot = slots[attempt % slots.Length];
+                var slot = slots[hangarOffset % slots.Length];
                 var hq = field.CurrentHQ;
-                bool credit = hq.GetUnitSupply(def) == 0;
-                if (credit) hq.ModifyUnitSupply(def, 1);
+                bool credit = hq.GetUnitSupply(definition) == 0;
+                if (credit) hq.ModifyUnitSupply(definition, 1);
                 try
                 {
-                    if (!slot.TrySpawnAircraft(null, def, default, Empty(), 1f).Allowed) return null;
+                    if (!slot.TrySpawnAircraft(null, definition, default, loadout, 1f).Allowed) return null;
                     var obj = (GameObject)AccessTools.Field(typeof(Hangar), "spawnedObject").GetValue(slot);
                     var a = obj.GetComponent<Aircraft>();
                     a.NetworkUniqueName = name;
@@ -120,7 +125,7 @@ namespace AirborneLogistics
                 }
                 finally
                 {
-                    if (credit && hq.GetUnitSupply(def) > 0) hq.ModifyUnitSupply(def, -1);
+                    if (credit && hq.GetUnitSupply(definition) > 0) hq.ModifyUnitSupply(definition, -1);
                 }
             }
 
@@ -199,7 +204,8 @@ namespace AirborneLogistics
                 float distance = Random.Range(42000f, 46000f);
                 var start = new GlobalPosition(redSearchOrigin.x - Mathf.Cos(bearing) * distance, 3000,
                     redSearchOrigin.z + Mathf.Sin(bearing) * distance);
-                var field = NearestField(0, start).center.GlobalPosition();
+                extractionField = NearestField(0, start);
+                var field = extractionField.center.GlobalPosition();
                 extractionDestination = new GlobalPosition(field.x, 2500, field.z);
                 var heading = new Vector3(field.x - start.x, 0, field.z - start.z).normalized;
                 return Spawner.i.SpawnAircraft(null, def.unitPrefab, Empty(), 1f, default,
