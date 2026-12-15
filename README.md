@@ -13,13 +13,25 @@ A BepInEx plugin and five custom missions for Nuclear Option.
 
 | Mission | Objective |
 | --- | --- |
-| **Operation Lifeline** | Blue-only co-op escort. Screen the Intelligence Tarantula while Red fighters start airborne from Broken Atoll. Blue has six combat slots filled by humans and AI wingmen. Red fields eight to twelve fighters and uses guns against the transport. |
+| **Operation Lifeline** | Blue-only co-op escort. Screen the Intelligence Tarantula while Red fighters start airborne from Broken Atoll. AI wingmen fill open Blue combat slots. Red uses guns against the transport. |
 | **Operation Airlift** | Escort your transports and intercept the other side. First to three successful airdrops wins. |
 | **Operation Rearguard** | Evacuate personnel from forward bases and get them home. The team that rescues the most people wins. |
 | **TankerDuel** | Defend your team's Tarantula and shoot down the opposing tanker with guns. |
 | **Tanker Duel 6v6** | Airborne tanker objectives with AI fighter backfill. |
 
 For aerial resupply in the Operations missions, stay within 2 km of your friendly service tanker for 10 seconds. The optional `dev.tankerduel.host.cfg` goes in `BepInEx\config`. It enables tanker air starts in the standard Duel mission.
+
+## Lifeline difficulty
+
+On the host, edit `BepInEx/config/dev.tankerduel.host.cfg`. Under `[Lifeline]`, set `Difficulty = Easy`, `Normal`, or `Hard`, then restart the game. Normal is the default.
+
+| Difficulty | Blue combat slots | Red fighters by human pilot count |
+| --- | ---: | --- |
+| Easy | 6 | 7 / 8 / 9 / 10 / 11 / 12 |
+| Normal | 6 | 8 / 10 / 12 / 12 / 12 / 12 |
+| Hard | 4 | 8 / 10 / 12 / 12 |
+
+Easy uses the original co-op scaling of one Red fighter per AI wingman and two per human, with a floor of six. Normal raises the floor to eight and counts three per human. Hard keeps Normal's Red counts and reduces the combined human and AI Blue roster to four. All levels cap Red at twelve.
 
 ## Build from source
 

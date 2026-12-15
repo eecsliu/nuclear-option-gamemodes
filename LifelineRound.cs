@@ -1,10 +1,11 @@
 namespace AirborneLogistics
 {
+    internal enum LifelineDifficulty { Easy, Normal, Hard }
+
     internal sealed class LifelineRound
     {
         internal const int RetrySeconds = 10;
         internal const int MaxBlueCombatAircraft = 6;
-        private const int MinRedFighters = 8;
         internal const int MaxRedFighters = 12;
         private const float SearchReportDelay = 60;
         internal bool Started { get; private set; }
@@ -15,11 +16,21 @@ namespace AirborneLogistics
         private float searchReportAt;
         private bool searchResolved;
 
-        internal static int BlueBackfill(int pilots) =>
-            System.Math.Max(0, MaxBlueCombatAircraft - pilots);
+        internal static int BlueSlots(LifelineDifficulty difficulty) =>
+            difficulty == LifelineDifficulty.Hard ? 4 : MaxBlueCombatAircraft;
 
-        internal static int RedFighters(int pilots) =>
-            System.Math.Min(MaxRedFighters, System.Math.Max(MinRedFighters, BlueBackfill(pilots) + 2 * pilots));
+        internal static int BlueBackfill(LifelineDifficulty difficulty, int pilots) =>
+            System.Math.Max(0, BlueSlots(difficulty) - pilots);
+
+        internal static int RedFighters(LifelineDifficulty difficulty, int pilots)
+        {
+            bool easy = difficulty == LifelineDifficulty.Easy;
+            int minimum = easy ? 6 : 8;
+            int perPilot = easy ? 2 : 3;
+            // Hard changes the Blue roster only. Use the same opposition as Normal.
+            int wingmen = BlueBackfill(LifelineDifficulty.Normal, pilots);
+            return System.Math.Min(MaxRedFighters, System.Math.Max(minimum, wingmen + perPilot * pilots));
+        }
 
         internal bool CanLaunch(float now, bool blueReady) =>
             now >= readyAt && (Started || blueReady);

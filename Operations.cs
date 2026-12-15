@@ -259,7 +259,7 @@ namespace AirborneLogistics
                     attempt++;
                     lastSample = "no sample";
                     nextTelemetry = now;
-                    Announce("Intelligence transport inbound from west of Feldspar.");
+                    Announce($"Lifeline difficulty: {lifelineDifficulty}. Intelligence transport inbound from west of Feldspar.");
                 }
 
                 PatrolFlights(now, CountLifelinePlayers(home[0].CurrentHQ));

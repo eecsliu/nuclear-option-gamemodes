@@ -11,6 +11,7 @@ namespace AirborneLogistics
         private const string IntelName = "Ops_Intel";
         private const string PatrolPrefix = "Ops_Patrol_";
         private const float IntelTrackingRange = 10000;
+        private static LifelineDifficulty lifelineDifficulty;
         private readonly HashSet<Player> lifelineAirStarts = new();
 
         private static int CountLifelinePlayers(FactionHQ hq)
@@ -26,7 +27,7 @@ namespace AirborneLogistics
         private static bool AllowLifelineFaction(Player __instance, FactionHQ __0) =>
             !IsLifelineMission || __0 == null ||
             (__0.faction.factionName == "Boscali" &&
-                (__instance.HQ == __0 || CountLifelinePlayers(__0) < LifelineRound.MaxBlueCombatAircraft));
+                (__instance.HQ == __0 || CountLifelinePlayers(__0) < LifelineRound.BlueSlots(lifelineDifficulty)));
 
         private static bool Intelligence(Unit? unit) =>
             CurrentMode == Mode.Lifeline && unit != null && unit.NetworkUniqueName == IntelName;
@@ -202,7 +203,7 @@ namespace AirborneLogistics
             }
 
             internal void TrimBlueBackfill(int pilots) =>
-                TrimPatrols(0, LifelineRound.BlueBackfill(pilots));
+                TrimPatrols(0, LifelineRound.BlueBackfill(lifelineDifficulty, pilots));
 
             private void TrimPatrols(int side, int count)
             {
@@ -230,8 +231,8 @@ namespace AirborneLogistics
                 redFighter ??= Encyclopedia.i.aircraft.FirstOrDefault(d => d != null &&
                     (d.unitName?.Contains("FS-12") == true ||
                      d.aircraftParameters?.aircraftName?.Contains("FS-12") == true)) ?? blueFighter;
-                PatrolSide(now, 0, LifelineRound.BlueBackfill(pilots), blueFighter);
-                PatrolSide(now, 1, LifelineRound.RedFighters(pilots), redFighter);
+                PatrolSide(now, 0, LifelineRound.BlueBackfill(lifelineDifficulty, pilots), blueFighter);
+                PatrolSide(now, 1, LifelineRound.RedFighters(lifelineDifficulty, pilots), redFighter);
             }
 
             private void PatrolSide(float now, int side, int count, AircraftDefinition? definition)

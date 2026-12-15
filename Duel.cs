@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace AirborneLogistics
 {
-    [BepInPlugin("dev.tankerduel.host","Tanker Duel","0.3.7")]
+    [BepInPlugin("dev.tankerduel.host","Tanker Duel","0.3.8")]
     [BepInDependency("dev.airborne-logistics.probe",BepInDependency.DependencyFlags.SoftDependency)]
     public sealed partial class Duel : BaseUnityPlugin
     {

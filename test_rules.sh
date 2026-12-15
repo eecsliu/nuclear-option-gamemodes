@@ -24,12 +24,20 @@ Check(OperationRules.AllowDamage(false, false, 1, 1), "regular combat");
 var life = new LifelineRound();
 Check(!life.CanLaunch(88, false), "wait for a Blue pilot");
 Check(life.CanLaunch(89, true), "Blue pilot starts co-op");
-for (int pilots = 0; pilots <= LifelineRound.MaxBlueCombatAircraft; pilots++)
+foreach (LifelineDifficulty difficulty in Enum.GetValues<LifelineDifficulty>())
 {
-    Check(LifelineRound.BlueBackfill(pilots) + pilots == 6, "Blue combat slots");
-    Check(LifelineRound.RedFighters(pilots) == Math.Max(8, 6 + pilots), "Red opposition scales with Blue roster");
+    int slots = LifelineRound.BlueSlots(difficulty);
+    Check(slots == (difficulty == LifelineDifficulty.Hard ? 4 : 6), "difficulty changes Blue roster cap");
+    int[] expectedRed = difficulty == LifelineDifficulty.Easy
+        ? new[] { 6, 7, 8, 9, 10, 11, 12 }
+        : new[] { 8, 8, 10, 12, 12, 12, 12 };
+    for (int pilots = 0; pilots <= slots; pilots++)
+    {
+        Check(LifelineRound.BlueBackfill(difficulty, pilots) + pilots == slots, "Blue combat slots");
+        Check(LifelineRound.RedFighters(difficulty, pilots) == expectedRed[pilots], "Red opposition follows difficulty and roster");
+    }
+    Check(LifelineRound.BlueBackfill(difficulty, 7) == 0 && LifelineRound.RedFighters(difficulty, 7) == 12, "roster limits");
 }
-Check(LifelineRound.BlueBackfill(7) == 0 && LifelineRound.RedFighters(7) == 12, "roster limits");
 life.Launched(89);
 Check(life.Observe(100, Flight.Departing) == Result.Wait, "taxi");
 Check(life.Observe(186, Flight.Lost) == Result.Replace, "departure loss");
