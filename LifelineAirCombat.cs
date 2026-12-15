@@ -85,14 +85,18 @@ namespace AirborneLogistics
 
         [HarmonyPatch(typeof(CombatAI), nameof(CombatAI.AnalyzeTarget))]
         [HarmonyPrefix]
-        private static bool LifelineWeaponChoice(WeaponStation weaponStation,
+        private static bool LifelineWeaponChoice(WeaponStation weaponStation, Unit analyzer,
             TrackingInfo trackingInfo, ref OpportunityThreat __result)
         {
-            if (CurrentMode != Mode.Lifeline || !trackingInfo.TryGetUnit(out var target) ||
-                (!Support(target) && (!Intelligence(target) ||
-                    (weaponStation.WeaponInfo.gun && patrolHost?.operation?.InterceptionLive == true))))
+            if (CurrentMode != Mode.Lifeline || !trackingInfo.TryGetUnit(out var target))
                 return true;
 
+            var operation = patrolHost?.operation;
+            bool escortCanEngage = !LifelinePatrol(analyzer) ||
+                operation?.WithinEscortScreen(analyzer, trackingInfo.GetPosition()) != false;
+            if (escortCanEngage && !Support(target) && (!Intelligence(target) ||
+                (weaponStation.WeaponInfo.gun && operation?.InterceptionLive == true)))
+                return true;
             __result = new OpportunityThreat(0, 0);
             return false;
         }
@@ -124,6 +128,8 @@ namespace AirborneLogistics
         private sealed partial class Operation
         {
             private const float PursuitRange = 35000;
+            private const float EscortRendezvousRange = 8000;
+            private const float EscortScreenRange = 12000;
             private readonly Aircraft?[,] fighters = new Aircraft?[2, LifelineRound.MaxRedFighters];
             private readonly float[,] fighterReadyAt = new float[2, LifelineRound.MaxRedFighters];
             private readonly GlobalPosition?[,] pursuitPoints = new GlobalPosition?[2, LifelineRound.MaxRedFighters];
@@ -134,6 +140,14 @@ namespace AirborneLogistics
 
             internal bool InterceptionLive => extraction.Live && !ended;
 
+            internal bool WithinEscortScreen(Unit fighter, GlobalPosition contact)
+            {
+                if (fighter.NetworkHQ != home[0].CurrentHQ || intel == null || intel.disabled) return true;
+                var transport = intel.GlobalPosition();
+                return Distance(fighter.GlobalPosition(), transport) <= EscortRendezvousRange &&
+                    Distance(contact, transport) <= EscortScreenRange;
+            }
+
             internal bool SetLifelinePatrol(Aircraft fighter, int slot, ref int leg,
                 ref GlobalPosition destination, ref float height)
             {
@@ -141,7 +155,7 @@ namespace AirborneLogistics
                 float lane = (slot % 6 - 2.5f) * 2500;
                 height = CentralPatrol.Altitude(slot);
                 int side = fighter.NetworkHQ == home[0].CurrentHQ ? 0 : 1;
-                if (pursuitPoints[side, slot] is GlobalPosition contact)
+                if (pursuitPoints[side, slot] is GlobalPosition contact && WithinEscortScreen(fighter, contact))
                 {
                     height = Mathf.Max(1500, contact.y);
                     destination = new GlobalPosition(contact.x, height, contact.z);
@@ -149,8 +163,13 @@ namespace AirborneLogistics
                 else if (side == 0 && intel != null && !intel.disabled)
                 {
                     var transport = intel.GlobalPosition();
-                    destination = new GlobalPosition(transport.x + (slot % 2 == 0 ? 6000 : -3000),
-                        height, transport.z + lane);
+                    height = Mathf.Max(1000, transport.y + 400 + slot * 130);
+                    var inbound = new Vector3(extractionDestination.x - transport.x, 0,
+                        extractionDestination.z - transport.z).normalized;
+                    float along = Distance(fighter.GlobalPosition(), transport) > EscortRendezvousRange
+                        ? 1500 : slot % 2 == 0 ? 2500 : -1500;
+                    var offset = inbound * along + Vector3.Cross(Vector3.up, inbound) * (lane * .35f);
+                    destination = new GlobalPosition(transport.x + offset.x, height, transport.z + offset.z);
                 }
                 else if (side == 1 && slot % 2 == 0 && Time.time < searchUntil)
                 {
@@ -185,6 +204,8 @@ namespace AirborneLogistics
                         continue;
 
                     var trackedPosition = contact.GetPosition();
+                    if (!WithinEscortScreen(fighter, trackedPosition)) continue;
+
                     if (Intelligence(aircraft))
                     {
                         if (!canGunIntercept || !InIntelTrackingRange(hq, aircraft) ||
@@ -266,8 +287,8 @@ namespace AirborneLogistics
                         ? new GlobalPosition(23000, 3000 + slot * 260, -6500 + (slot - 5.5f) * 1500)
                         : new GlobalPosition(redAirStart.x + (slot / 4 - 1) * 700,
                             3000 + (slot / 4) * 350, redAirStart.z + (slot % 4 - 1.5f) * 900);
-                    var heading = side == 0 ? Vector3.left : new Vector3(
-                        redSearchOrigin.x - redAirStart.x, 0, redSearchOrigin.z - redAirStart.z).normalized;
+                    var inbound = side == 0 && intel != null ? intel.GlobalPosition() : redSearchOrigin;
+                    var heading = new Vector3(inbound.x - start.x, 0, inbound.z - start.z).normalized;
                     fighters[side, slot] = Spawner.i.SpawnAircraft(null, definition.unitPrefab, loadout,
                         1f, default, start, Quaternion.LookRotation(heading), heading * PatrolSpeed(p),
                         null, hq, id, 1f, .7f);

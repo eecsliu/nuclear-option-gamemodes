@@ -13,7 +13,7 @@ A BepInEx plugin and five custom missions for Nuclear Option.
 
 | Mission | Objective |
 | --- | --- |
-| **Operation Lifeline** | Blue-only co-op escort. Screen the Intelligence Tarantula while Red fighters start airborne from Broken Atoll. AI wingmen fill open Blue combat slots. Red uses guns against the transport. |
+| **Operation Lifeline** | Blue-only co-op escort. Screen the Intelligence Tarantula while Red fighters start airborne from Broken Atoll. AI wingmen fill open Blue combat slots, rendezvous with the Tarantula, and engage threats near it. Red uses guns against the transport. |
 | **Operation Airlift** | Escort your transports and intercept the other side. First to three successful airdrops wins. |
 | **Operation Rearguard** | Evacuate personnel from forward bases and get them home. The team that rescues the most people wins. |
 | **TankerDuel** | Defend your team's Tarantula and shoot down the opposing tanker with guns. |
