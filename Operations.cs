@@ -262,11 +262,13 @@ namespace AirborneLogistics
                     Announce($"Lifeline difficulty: {lifelineDifficulty}. Intelligence transport inbound from west of Feldspar.");
                 }
 
-                PatrolFlights(now, CountLifelinePlayers(home[0].CurrentHQ));
-                if (intel == null || intel.disabled || intel.HasEjected())
+                bool stranded = intel != null && extraction.IsStranded(now, intel.radarAlt, intel.speed);
+                bool lostCrew = intel != null && extraction.Live &&
+                    intel.pilots?.Any(p => p != null && !p.dead && !p.ejected) != true;
+                if (intel == null || intel.disabled || intel.HasEjected() || stranded || lostCrew)
                 {
                     plugin.Logger.LogWarning($"Ops_Intel #{attempt} loss t={now:F1} live={extraction.Live} " +
-                        $"removed={intel == null}. Last healthy sample: {lastSample}");
+                        $"removed={intel == null} stranded={stranded} crewLost={lostCrew}. Last sample: {lastSample}");
                     if (intel != null) Sample(now, intel, true);
                     if (extraction.Observe(now, Flight.Lost) == Result.WestWins)
                     {
@@ -284,6 +286,7 @@ namespace AirborneLogistics
                     }
                     return;
                 }
+                PatrolFlights(now, CountLifelinePlayers(home[0].CurrentHQ));
                 bool arrived = Navigate(intel, extractionDestination, ref route, airborneStart: true);
                 bool wasLive = extraction.Live;
                 bool cruising = route != null && route.Failure == null && intel.radarAlt >= 75 &&
@@ -307,14 +310,14 @@ namespace AirborneLogistics
                 {
                     if (!airborneStart && !LogisticsOrbitState.InCruise(pilot)) return false;
                     var point = new GlobalPosition(destination.x, 2500, destination.z);
-                    state = new LogisticsOrbitState(point, 500, Cruise(def.aircraftParameters));
+                    state = new LogisticsOrbitState(point, 500, Cruise(def.aircraftParameters), followTerrain: airborneStart);
                     state.Redirect(point);
                 }
                 if (state.Failure != null)
                 {
                     plugin.Logger.LogError($"Route failed for {a.NetworkUniqueName}: {state.Failure}");
                     state = new LogisticsOrbitState(new GlobalPosition(destination.x, 2500, destination.z),
-                        500, Cruise(def.aircraftParameters));
+                        500, Cruise(def.aircraftParameters), followTerrain: airborneStart);
                     state.Redirect(new GlobalPosition(destination.x, 2500, destination.z));
                 }
                 if (pilot.currentState != state) pilot.SwitchState(state);

@@ -52,6 +52,14 @@ Check(life.Observe(230, Flight.Airborne) == Result.Wait, "fresh climb");
 Check(life.Observe(235, Flight.Airborne) == Result.Live, "confirmed departure");
 Check(life.Observe(236, Flight.Departing) == Result.Live, "low flight stays live");
 Check(life.Observe(237, Flight.Lost) == Result.WestWins, "intercept");
+var ditching = new LifelineRound();
+ditching.Launched(100);
+ditching.Observe(100, Flight.Airborne);
+ditching.Observe(105, Flight.Airborne);
+Check(!ditching.IsStranded(110, 0, 0.3f), "ditch starts stranded timer");
+Check(!ditching.IsStranded(124, 0, 1.9f), "short contact does not end Lifeline");
+Check(ditching.IsStranded(125, 0, 1.9f) &&
+      ditching.Observe(125, Flight.Lost) == Result.WestWins, "stranded transport ends live round");
 var search = new LifelineRound();
 search.Launched(10);
 search.Observe(11, Flight.Airborne);

@@ -13,6 +13,7 @@ namespace AirborneLogistics
         internal bool SearchPending => !searchResolved;
         private float readyAt;
         private float? cruisingSince;
+        private float? strandedSince;
         private float searchReportAt;
         private bool searchResolved;
 
@@ -38,9 +39,13 @@ namespace AirborneLogistics
         internal void Launched(float now)
         {
             Started = true;
+            strandedSince = null;
             searchReportAt = now + SearchReportDelay;
             searchResolved = false;
         }
+
+        internal bool IsStranded(float now, float aboveGround, float speed) =>
+            Round.Stranded(now, aboveGround, speed, ref strandedSince);
 
         internal bool ShouldReportSearchArea(float now, bool redHasContact)
         {

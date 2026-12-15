@@ -9,13 +9,15 @@ namespace AirborneLogistics
         private GlobalPosition center;
         private readonly float radius;
         private readonly float speed;
+        private readonly bool followTerrain;
         private float cruiseThrottle = 0.65f;
 
-        internal LogisticsOrbitState(GlobalPosition center, float radius, float speed)
+        internal LogisticsOrbitState(GlobalPosition center, float radius, float speed, bool followTerrain = false)
         {
             this.center = center;
             this.radius = radius;
             this.speed = speed;
+            this.followTerrain = followTerrain;
             stateDisplayName = "Logistics orbit";
         }
 
@@ -55,11 +57,11 @@ namespace AirborneLogistics
                     IsJoining = false;
 
                 var waypoint = NextWaypoint(position, aircraft.transform.forward);
-                // Tiltwings and helicopters implement a different AutoAim overload.
-                // With followTerrain off, altitudeHold is an offset from the waypoint.
+                // The tiltwing uses the altitude argument for its terrain look-ahead.
                 if (aircraft.autopilot is AutopilotTiltwing || aircraft.autopilot is AutopilotHelo)
                 {
-                    aircraft.autopilot.AutoAim(waypoint, 0f, Vector3.zero, Vector3.zero, false);
+                    aircraft.autopilot.AutoAim(waypoint, followTerrain ? waypoint.y : 0f,
+                        Vector3.zero, Vector3.zero, followTerrain);
                     return;
                 }
                 var airVelocity = aircraft.rb.velocity - aircraft.GetWindVelocity();

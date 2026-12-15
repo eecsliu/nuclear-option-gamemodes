@@ -8,7 +8,7 @@ def write(mode, briefing):
     name = 'Operation ' + mode
     settings = d['missionSettings']
     spawn = 'Humans join Blue only. Your first sortie starts airborne.' if mode == 'Lifeline' else 'Airfield spawns only.'
-    version = '0.3.8' if mode == 'Lifeline' else '0.3.0'
+    version = '0.3.9' if mode == 'Lifeline' else '0.3.0'
     settings['description'] = (f'{name} [v1] | {briefing} {spawn} '
         f'For resupply stay within 2 km of your support tanker at 4500 m for 10 seconds. Requires Tanker Duel {version}.')
     settings['cameraStartPosition']['IsOverride'] = False
