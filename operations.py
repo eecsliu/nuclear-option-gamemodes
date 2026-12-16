@@ -8,7 +8,7 @@ def write(mode, briefing):
     name = 'Operation ' + mode
     settings = d['missionSettings']
     spawn = 'Humans join Blue only. Your first sortie starts airborne.' if mode == 'Lifeline' else 'Airfield spawns only.'
-    version = '0.4.0' if mode == 'Lifeline' else '0.3.0'
+    version = '0.4.1' if mode == 'Lifeline' else '0.3.0'
     settings['description'] = (f'{name} [v1] | {briefing} {spawn} '
         f'For resupply stay within 2 km of your support tanker at 4500 m for 10 seconds. Requires Tanker Duel {version}.')
     settings['cameraStartPosition']['IsOverride'] = False
@@ -29,6 +29,6 @@ def write(mode, briefing):
     (out / (name+'.json')).write_text(json.dumps(d, indent=2))
     (out / 'meta.json').write_text(json.dumps({'FileName': name}))
 
-write('Lifeline', 'Co-op escort. Screen the Intelligence Tarantula from west of Feldspar to its nearest friendly airbase. The host selects Red pilot skill and the Blue AI escort composition. AI wingmen take off from the destination airbase. Primeva scales its fighter patrols to the Blue roster. Red fighters start airborne over Broken Atoll and attack the transport with guns.')
+write('Lifeline', 'Co-op escort. Screen the Intelligence Tarantula from west of Feldspar to its nearest friendly airbase. The host selects Red pilot skill and the Blue AI escort composition. AI wingmen start airborne, then take off from Blue airfields on later sorties. Primeva scales its fighter patrols to the Blue roster. Red fighters start airborne over Broken Atoll and attack the transport with guns.')
 write('Airlift', 'Ground routes are cut. Escort your AI Tarantulas to isolated FOBs. Boscali supplies Bridgehead and Riven Beach. Primeva supplies Camp Westpoint and Southgate. First to 3 airdrops wins. New flights after 60 seconds.')
 write('Rearguard', 'Escort AI Tarantulas from Ashwood to Bridgehead or Broken Atoll to Camp Westpoint and back. Each side has 60 people awaiting rescue. Flights carry 20. Replacements after 60 seconds. Most saved in 45 minutes wins. Earlier final delivery breaks ties.')

@@ -138,6 +138,7 @@ namespace AirborneLogistics
             private const float EscortScreenRange = 12000;
             private readonly Aircraft?[,] fighters = new Aircraft?[2, LifelineRound.MaxRedFighters];
             private readonly float[,] fighterReadyAt = new float[2, LifelineRound.MaxRedFighters];
+            private readonly bool[] escortAirStartUsed = new bool[LifelineRound.MaxBlueCombatAircraft];
             private readonly GlobalPosition?[,] pursuitPoints = new GlobalPosition?[2, LifelineRound.MaxRedFighters];
             private AircraftDefinition? blueFighter;
             private AircraftDefinition? redFighter;
@@ -335,7 +336,7 @@ namespace AirborneLogistics
                         pursuitPoints[side, slot] = null;
                         fighterReadyAt[side, slot] = now + 90;
                     }
-                    if (now < fighterReadyAt[side, slot] || (side == 0 && now < nextEscortLaunchAt)) continue;
+                    if (now < fighterReadyAt[side, slot]) continue;
 
                     var hq = home[side].CurrentHQ;
                     var id = $"{PatrolPrefix}{side}_{slot}";
@@ -350,6 +351,21 @@ namespace AirborneLogistics
                         };
                         var escort = supportLoadout != null && medusa != null ? medusa : definition;
                         var loadout = supportLoadout ?? p.GetRandomStandardLoadout(definition, hq)?.loadout;
+                        if (!escortAirStartUsed[slot] && intel != null)
+                        {
+                            var position = intel.GlobalPosition();
+                            var airStart = new GlobalPosition(22000, 2800 + slot * 250, -6500 + slot * 1500);
+                            var inbound = new Vector3(position.x - airStart.x, 0, position.z - airStart.z).normalized;
+                            var spawned = Spawner.i.SpawnAircraft(null, escort.unitPrefab, loadout,
+                                1f, default, airStart, Quaternion.LookRotation(inbound),
+                                inbound * PatrolSpeed(escort.aircraftParameters), null, hq, id, 1f, .7f);
+                            fighters[side, slot] = spawned;
+                            escortAirStartUsed[slot] = spawned != null;
+                            fighterReadyAt[side, slot] = now + 3;
+                            continue;
+                        }
+
+                        if (now < nextEscortLaunchAt) continue;
                         fighters[side, slot] = LaunchFromHangar(extractionField, id, escort, loadout, slot);
                         if (fighters[side, slot] == null && supportLoadout != null)
                         {

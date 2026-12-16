@@ -5,7 +5,7 @@
     "Path": "Terrain_naval"
   },
   "missionSettings": {
-    "description": "Operation Lifeline [v1] | Co-op escort. Screen the Intelligence Tarantula from west of Feldspar to its nearest friendly airbase. The host selects Red pilot skill and the Blue AI escort composition. AI wingmen take off from the destination airbase. Primeva scales its fighter patrols to the Blue roster. Red fighters start airborne over Broken Atoll and attack the transport with guns. Humans join Blue only. Your first sortie starts airborne. For resupply stay within 2 km of your support tanker at 4500 m for 10 seconds. Requires Tanker Duel 0.4.0.",
+    "description": "Operation Lifeline [v1] | Co-op escort. Screen the Intelligence Tarantula from west of Feldspar to its nearest friendly airbase. The host selects Red pilot skill and the Blue AI escort composition. AI wingmen start airborne, then take off from Blue airfields on later sorties. Primeva scales its fighter patrols to the Blue roster. Red fighters start airborne over Broken Atoll and attack the transport with guns. Humans join Blue only. Your first sortie starts airborne. For resupply stay within 2 km of your support tanker at 4500 m for 10 seconds. Requires Tanker Duel 0.4.1.",
     "allowEventContent": false,
     "Tags": [
       {
