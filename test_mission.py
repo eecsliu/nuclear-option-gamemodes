@@ -32,7 +32,10 @@ for mode in ('Lifeline', 'Airlift', 'Rearguard'):
     assert locked_factions == ({'Primeva'} if mode == 'Lifeline' else set())
     fields = {b['UniqueName']: b for b in mission['airbases'] if not b['Disabled']}
     expected = {'SE Airbase':'Boscali','SW Airbase':'Primeva'}
+    radars = [b for b in mission['buildings'] if b['type'] == 'radarStation1']
     if mode == 'Lifeline':
+        assert {b['UniqueName'] for b in radars} == {'Lifeline_BrokenAtollRadar', 'Lifeline_SouthgateRadar'}
+        assert all(b['faction'] == 'Primeva' and not b['Airbase'] and not b['capturable'] for b in radars)
         expected.update({'City Airport': 'Primeva', 'NE Airbase': 'Boscali'})
         assert 'Co-op' in {tag['Tag'] for tag in settings['Tags']}
         assert 'attack the transport with guns' in settings['description']
@@ -40,6 +43,7 @@ for mode in ('Lifeline', 'Airlift', 'Rearguard'):
         assert 'first sortie starts airborne' in settings['description']
         assert math.dist(horizontal(fields['City Airport']['Center']), horizontal(fields['SE Airbase']['Center'])) > 75000
     else:
+        assert not radars
         for key in ['Camp_Westpoint', 'Shorepoint_East', 'riven_beach', 'Southgate_CBD']:
             site = next(b for b in mission['airbases'] if b['UniqueName'] == key)
             x,z = horizontal(site['Center'])
