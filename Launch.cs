@@ -35,7 +35,9 @@ namespace AirborneLogistics
             airStart = Config.Bind("Launch", "SpawnTankersInAir", false,
                 "Standard Duel starts both AI tankers at 4500 m when enabled. 6v6 always uses air starts. Players still launch from the ground.");
             lifelineDifficulty = Config.Bind("Lifeline", "Difficulty", LifelineDifficulty.Normal,
-                "Co-op difficulty: Easy, Normal, or Hard. Restart the game after changing this setting.").Value;
+                "Red pilot skill: Easy, Normal, or Hard. Restart the game after changing this setting.").Value;
+            lifelineEscort = Config.Bind("Lifeline", "EscortComposition", LifelineEscort.Fighters,
+                "Blue AI roster: Fighters, EW, or EWAndAWACS. Restart the game after changing this setting.").Value;
             patches.PatchAll(typeof(Duel));
             InstallProtection();
             if (BepInEx.Bootstrap.Chainloader.PluginInfos.TryGetValue("dev.airborne-logistics.probe",out var info))

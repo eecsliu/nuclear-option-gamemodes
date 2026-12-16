@@ -1,6 +1,8 @@
 namespace AirborneLogistics
 {
     internal enum LifelineDifficulty { Easy, Normal, Hard }
+    internal enum LifelineEscort { Fighters, EW, EWAndAWACS }
+    internal enum EscortRole { Fighter, EW, AWACS }
 
     internal sealed class LifelineRound
     {
@@ -17,21 +19,25 @@ namespace AirborneLogistics
         private float searchReportAt;
         private bool searchResolved;
 
-        internal static int BlueSlots(LifelineDifficulty difficulty) =>
-            difficulty == LifelineDifficulty.Hard ? 4 : MaxBlueCombatAircraft;
+        internal static int BlueBackfill(int pilots) =>
+            System.Math.Max(0, MaxBlueCombatAircraft - pilots);
 
-        internal static int BlueBackfill(LifelineDifficulty difficulty, int pilots) =>
-            System.Math.Max(0, BlueSlots(difficulty) - pilots);
+        internal static int RedFighters(int pilots) =>
+            System.Math.Min(MaxRedFighters, BlueBackfill(pilots) + 2 * pilots);
 
-        internal static int RedFighters(LifelineDifficulty difficulty, int pilots)
+        internal static float RedSkill(LifelineDifficulty difficulty) => difficulty switch
         {
-            bool easy = difficulty == LifelineDifficulty.Easy;
-            int minimum = easy ? 6 : 8;
-            int perPilot = easy ? 2 : 3;
-            // Hard changes the Blue roster only. Use the same opposition as Normal.
-            int wingmen = BlueBackfill(LifelineDifficulty.Normal, pilots);
-            return System.Math.Min(MaxRedFighters, System.Math.Max(minimum, wingmen + perPilot * pilots));
-        }
+            LifelineDifficulty.Hard => 1.6f,
+            LifelineDifficulty.Normal => 1.25f,
+            _ => 1f
+        };
+
+        internal static EscortRole BlueRole(LifelineEscort composition, int slot) => (composition, slot) switch
+        {
+            (LifelineEscort.EW or LifelineEscort.EWAndAWACS, 0) => EscortRole.EW,
+            (LifelineEscort.EWAndAWACS, 1) => EscortRole.AWACS,
+            _ => EscortRole.Fighter
+        };
 
         internal bool CanLaunch(float now, bool blueReady) =>
             now >= readyAt && (Started || blueReady);

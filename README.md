@@ -21,17 +21,14 @@ A BepInEx plugin and five custom missions for Nuclear Option.
 
 For aerial resupply in the Operations missions, stay within 2 km of your friendly service tanker for 10 seconds. The optional `dev.tankerduel.host.cfg` goes in `BepInEx\config`. It enables tanker air starts in the standard Duel mission.
 
-## Lifeline difficulty
+## Lifeline difficulty and escorts
 
-On the host, edit `BepInEx/config/dev.tankerduel.host.cfg`. Under `[Lifeline]`, set `Difficulty = Easy`, `Normal`, or `Hard`, then restart the game. Normal is the default.
+On the host, edit `BepInEx/config/dev.tankerduel.host.cfg` under `[Lifeline]`, then restart the game.
 
-| Difficulty | Blue combat slots | Red fighters by human pilot count |
-| --- | ---: | --- |
-| Easy | 6 | 7 / 8 / 9 / 10 / 11 / 12 |
-| Normal | 6 | 8 / 10 / 12 / 12 / 12 / 12 |
-| Hard | 4 | 8 / 10 / 12 / 12 |
+- `Difficulty` sets Red pilot skill. Easy uses the stock value, Normal uses 1.25×, and Hard uses 1.6×. Normal is the default.
+- `EscortComposition` selects the Blue AI roster. `Fighters` is the default. `EW` adds one jammer-equipped Medusa. `EWAndAWACS` adds that jammer and a radome-equipped Medusa. Support aircraft fill available AI slots first, and Vortex fighters fill the rest.
 
-Easy uses the original co-op scaling of one Red fighter per AI wingman and two per human, with a floor of six. Normal raises the floor to eight and counts three per human. Hard keeps Normal's Red counts and reduces the combined human and AI Blue roster to four. All levels cap Red at twelve.
+Blue has six combat slots on every difficulty. Red fields one fighter per Blue AI escort and two per human, capped at twelve. Solo gives you five AI escorts against seven Red fighters.
 
 ## Build from source
 

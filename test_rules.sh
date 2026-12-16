@@ -24,20 +24,20 @@ Check(OperationRules.AllowDamage(false, false, 1, 1), "regular combat");
 var life = new LifelineRound();
 Check(!life.CanLaunch(88, false), "wait for a Blue pilot");
 Check(life.CanLaunch(89, true), "Blue pilot starts co-op");
-foreach (LifelineDifficulty difficulty in Enum.GetValues<LifelineDifficulty>())
+for (int pilots = 0; pilots <= LifelineRound.MaxBlueCombatAircraft; pilots++)
 {
-    int slots = LifelineRound.BlueSlots(difficulty);
-    Check(slots == (difficulty == LifelineDifficulty.Hard ? 4 : 6), "difficulty changes Blue roster cap");
-    int[] expectedRed = difficulty == LifelineDifficulty.Easy
-        ? new[] { 6, 7, 8, 9, 10, 11, 12 }
-        : new[] { 8, 8, 10, 12, 12, 12, 12 };
-    for (int pilots = 0; pilots <= slots; pilots++)
-    {
-        Check(LifelineRound.BlueBackfill(difficulty, pilots) + pilots == slots, "Blue combat slots");
-        Check(LifelineRound.RedFighters(difficulty, pilots) == expectedRed[pilots], "Red opposition follows difficulty and roster");
-    }
-    Check(LifelineRound.BlueBackfill(difficulty, 7) == 0 && LifelineRound.RedFighters(difficulty, 7) == 12, "roster limits");
+    Check(LifelineRound.BlueBackfill(pilots) + pilots == 6, "six Blue combat slots");
+    Check(LifelineRound.RedFighters(pilots) == 6 + pilots, "Red matches AI wingmen and doubles humans");
 }
+Check(LifelineRound.BlueBackfill(7) == 0 && LifelineRound.RedFighters(7) == 12, "roster limits");
+Check(LifelineRound.RedSkill(LifelineDifficulty.Easy) < LifelineRound.RedSkill(LifelineDifficulty.Normal) &&
+      LifelineRound.RedSkill(LifelineDifficulty.Normal) < LifelineRound.RedSkill(LifelineDifficulty.Hard), "skill scales by difficulty");
+Check(LifelineRound.BlueRole(LifelineEscort.Fighters, 0) == EscortRole.Fighter &&
+      LifelineRound.BlueRole(LifelineEscort.EW, 0) == EscortRole.EW &&
+      LifelineRound.BlueRole(LifelineEscort.EW, 1) == EscortRole.Fighter &&
+      LifelineRound.BlueRole(LifelineEscort.EWAndAWACS, 0) == EscortRole.EW &&
+      LifelineRound.BlueRole(LifelineEscort.EWAndAWACS, 1) == EscortRole.AWACS &&
+      LifelineRound.BlueRole(LifelineEscort.EWAndAWACS, 2) == EscortRole.Fighter, "escort slots");
 life.Launched(89);
 Check(life.Observe(100, Flight.Departing) == Result.Wait, "taxi");
 Check(life.Observe(186, Flight.Lost) == Result.Replace, "departure loss");
